@@ -1,0 +1,114 @@
+dsl_version: 3
+name: npm
+description: "npm registry — package metadata, download stats, dependents, and search"
+
+backend:
+  type: http
+  base_url: https://registry.npmjs.org
+
+tables:
+  - name: packages
+    description: "Package metadata by name — versions, dependencies, maintainers, dist-tags"
+    endpoint: /:name
+    method: GET
+    response_format: json
+    params:
+      - name: name
+        filter: true
+        required: true
+        description: "Package name, e.g. 'react' or '@types/node'"
+    columns:
+      - name: name
+        type: text
+      - name: description
+        type: text
+      - name: version
+        type: text
+        description: "Latest dist-tag version"
+      - name: homepage
+        type: text
+      - name: license
+        type: text
+      - name: keywords
+        type: text
+      - name: repository_url
+        type: text
+      - name: weekly_downloads
+        type: integer
+      - name: maintainers
+        type: text
+      - name: last_publish
+        type: timestamp
+      - name: deprecated
+        type: boolean
+
+  - name: search
+    description: "Full-text search across all npm packages"
+    endpoint: /-/v1/search
+    method: GET
+    response_format: json
+    response_path: objects
+    params:
+      - name: text
+        filter: true
+        required: true
+        description: "Search query, e.g. 'react hooks state management'"
+      - name: size
+        default: "20"
+        description: "Number of results (max 250)"
+      - name: from
+        default: "0"
+        description: "Offset for pagination"
+      - name: quality
+        default: "0.5"
+        description: "Quality weight 0-1"
+      - name: popularity
+        default: "0.5"
+        description: "Popularity weight 0-1"
+      - name: maintenance
+        default: "0.5"
+        description: "Maintenance weight 0-1"
+    columns:
+      - name: name
+        type: text
+      - name: version
+        type: text
+      - name: description
+        type: text
+      - name: keywords
+        type: text
+      - name: date
+        type: timestamp
+      - name: score_final
+        type: float
+      - name: score_quality
+        type: float
+      - name: score_popularity
+        type: float
+      - name: score_maintenance
+        type: float
+      - name: weekly_downloads
+        type: integer
+
+  - name: downloads
+    description: "Download counts for a package over a time range"
+    endpoint: /downloads/point/:period/:name
+    method: GET
+    response_format: json
+    params:
+      - name: name
+        filter: true
+        required: true
+        description: "Package name"
+      - name: period
+        default: "last-month"
+        description: "Period: last-day, last-week, last-month, last-year, or YYYY-MM-DD:YYYY-MM-DD"
+    columns:
+      - name: package
+        type: text
+      - name: downloads
+        type: integer
+      - name: start
+        type: date
+      - name: end
+        type: date

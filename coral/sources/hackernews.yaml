@@ -1,0 +1,68 @@
+dsl_version: 3
+version: "1.0"
+name: hackernews
+description: "HackerNews stories, recent posts, and job threads via Algolia Search API. No auth required."
+backend: http
+base_url: https://hn.algolia.com/api/v1
+
+tables:
+  - name: stories
+    description: "HN stories sorted by relevance. Filter with WHERE query = 'keyword' to search by topic."
+    request:
+      path: /search
+      method: GET
+    columns:
+      - name: objectID
+        type: Utf8
+      - name: title
+        type: Utf8
+      - name: url
+        type: Utf8
+      - name: points
+        type: Int64
+      - name: num_comments
+        type: Int64
+      - name: author
+        type: Utf8
+      - name: created_at
+        type: Timestamp
+      - name: story_text
+        type: Utf8
+
+  - name: recent
+    description: "Most recent HN submissions sorted by date. Good for real-time trend detection."
+    request:
+      path: /search_by_date
+      method: GET
+    columns:
+      - name: objectID
+        type: Utf8
+      - name: title
+        type: Utf8
+      - name: url
+        type: Utf8
+      - name: points
+        type: Int64
+      - name: num_comments
+        type: Int64
+      - name: author
+        type: Utf8
+      - name: created_at
+        type: Timestamp
+
+  - name: hiring_threads
+    description: "Ask HN: Who is hiring? threads. Use for job market intelligence cross-referenced with your GitHub skills."
+    request:
+      path: /search
+      method: GET
+    columns:
+      - name: objectID
+        type: Utf8
+      - name: title
+        type: Utf8
+      - name: story_text
+        type: Utf8
+      - name: created_at
+        type: Timestamp
+      - name: author
+        type: Utf8

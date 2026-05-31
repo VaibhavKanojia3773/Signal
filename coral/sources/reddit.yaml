@@ -1,0 +1,132 @@
+dsl_version: 3
+name: reddit
+description: "Reddit JSON API — posts, comments, and subreddit data for developer community pulse (no auth required for public subreddits)"
+
+backend:
+  type: http
+  base_url: https://www.reddit.com
+  headers:
+    User-Agent: "CoralAgent/1.0 (developer intelligence)"
+
+tables:
+  - name: posts
+    description: "Hot/new/top posts from a specific subreddit — great for tech community sentiment"
+    endpoint: /r/{subreddit}/{sort}.json
+    method: GET
+    response_format: json
+    response_path: data.children[*].data
+    params:
+      - name: subreddit
+        filter: true
+        required: true
+        description: "Subreddit name without 'r/', e.g. 'programming', 'MachineLearning', 'typescript'"
+      - name: sort
+        default: "hot"
+        description: "Sort: hot, new, top, rising"
+      - name: limit
+        default: "25"
+        description: "Number of posts (max 100)"
+      - name: t
+        default: "week"
+        description: "Time filter for top: hour, day, week, month, year, all"
+    columns:
+      - name: id
+        type: text
+      - name: title
+        type: text
+      - name: selftext
+        type: text
+        description: "Post body text"
+      - name: score
+        type: integer
+        description: "Reddit score (upvotes - downvotes)"
+      - name: upvote_ratio
+        type: float
+      - name: num_comments
+        type: integer
+      - name: url
+        type: text
+      - name: permalink
+        type: text
+      - name: author
+        type: text
+      - name: created_utc
+        type: timestamp
+      - name: subreddit
+        type: text
+      - name: is_self
+        type: boolean
+      - name: link_flair_text
+        type: text
+
+  - name: search
+    description: "Full-text search across Reddit — cross-platform intelligence alongside HackerNews"
+    endpoint: /search.json
+    method: GET
+    response_format: json
+    response_path: data.children[*].data
+    params:
+      - name: q
+        filter: true
+        required: true
+        description: "Search query, e.g. 'TypeScript 5.0 features'"
+      - name: sort
+        default: "relevance"
+        description: "Sort: relevance, hot, top, new, comments"
+      - name: t
+        default: "week"
+        description: "Time filter: hour, day, week, month, year, all"
+      - name: limit
+        default: "25"
+      - name: restrict_sr
+        filter: true
+        description: "Restrict to specific subreddit if provided"
+      - name: type
+        default: "link"
+        description: "Result type: link, comment, sr"
+    columns:
+      - name: id
+        type: text
+      - name: title
+        type: text
+      - name: selftext
+        type: text
+      - name: score
+        type: integer
+      - name: num_comments
+        type: integer
+      - name: url
+        type: text
+      - name: permalink
+        type: text
+      - name: author
+        type: text
+      - name: created_utc
+        type: timestamp
+      - name: subreddit
+        type: text
+
+  - name: subreddit_info
+    description: "Metadata about a subreddit — subscriber count, description, activity"
+    endpoint: /r/{subreddit}/about.json
+    method: GET
+    response_format: json
+    response_path: data
+    params:
+      - name: subreddit
+        filter: true
+        required: true
+        description: "Subreddit name, e.g. 'MachineLearning'"
+    columns:
+      - name: display_name
+        type: text
+      - name: title
+        type: text
+      - name: public_description
+        type: text
+      - name: subscribers
+        type: integer
+      - name: active_user_count
+        type: integer
+      - name: created_utc
+        type: timestamp

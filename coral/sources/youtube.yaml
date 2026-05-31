@@ -1,0 +1,125 @@
+dsl_version: 3
+name: youtube
+description: "YouTube Data API v3 — videos, channels, search, trending, and playlists"
+
+backend:
+  type: http
+  base_url: https://www.googleapis.com/youtube/v3
+  auth:
+    type: api_key
+    key_param: key
+    key_env: YOUTUBE_API_KEY
+
+tables:
+  - name: search
+    description: "Search YouTube videos by query — great for finding tech tutorials and conference talks"
+    endpoint: /search
+    method: GET
+    response_format: json
+    response_path: items
+    params:
+      - name: q
+        filter: true
+        required: true
+        description: "Search query, e.g. 'TypeScript tutorial 2024' or 'react hooks explained'"
+      - name: maxResults
+        default: "20"
+      - name: type
+        default: "video"
+        description: "Resource type: video, channel, playlist"
+      - name: order
+        default: "relevance"
+        description: "Sort: relevance, date, viewCount, rating"
+      - name: publishedAfter
+        filter: true
+        description: "RFC 3339 datetime, e.g. 2024-01-01T00:00:00Z"
+      - name: videoDuration
+        default: "any"
+        description: "short (<4min), medium (4-20min), long (>20min)"
+      - name: regionCode
+        default: "US"
+    columns:
+      - name: video_id
+        type: text
+      - name: title
+        type: text
+      - name: description
+        type: text
+      - name: channel_title
+        type: text
+      - name: published_at
+        type: timestamp
+      - name: thumbnail_url
+        type: text
+      - name: url
+        type: text
+
+  - name: trending
+    description: "Most popular YouTube videos by category — use for spotting what devs are watching"
+    endpoint: /videos
+    method: GET
+    response_format: json
+    response_path: items
+    params:
+      - name: chart
+        default: "mostPopular"
+      - name: regionCode
+        default: "US"
+      - name: videoCategoryId
+        filter: true
+        default: "28"
+        description: "Category ID — 28=Science&Technology, 27=Education, 24=Entertainment"
+      - name: maxResults
+        default: "25"
+      - name: hl
+        default: "en"
+    columns:
+      - name: video_id
+        type: text
+      - name: title
+        type: text
+      - name: description
+        type: text
+      - name: channel_title
+        type: text
+      - name: published_at
+        type: timestamp
+      - name: view_count
+        type: integer
+      - name: like_count
+        type: integer
+      - name: comment_count
+        type: integer
+      - name: duration
+        type: text
+      - name: thumbnail_url
+        type: text
+
+  - name: channel_videos
+    description: "Recent videos from a specific YouTube channel"
+    endpoint: /search
+    method: GET
+    response_format: json
+    response_path: items
+    params:
+      - name: channelId
+        filter: true
+        required: true
+        description: "YouTube channel ID, e.g. UCsBjURrPoezykLs9EqgamOA (Fireship)"
+      - name: order
+        default: "date"
+      - name: type
+        default: "video"
+      - name: maxResults
+        default: "10"
+    columns:
+      - name: video_id
+        type: text
+      - name: title
+        type: text
+      - name: published_at
+        type: timestamp
+      - name: thumbnail_url
+        type: text
+      - name: channel_title
+        type: text

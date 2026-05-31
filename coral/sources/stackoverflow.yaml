@@ -1,0 +1,127 @@
+dsl_version: 3
+name: stackoverflow
+description: "Stack Overflow & Stack Exchange API v2.3 — questions, answers, and tag intelligence for developer Q&A"
+
+backend:
+  type: http
+  base_url: https://api.stackexchange.com/2.3
+
+tables:
+  - name: questions
+    description: "Search Stack Overflow questions by keyword, tags, or full-text"
+    endpoint: /search/advanced
+    method: GET
+    response_format: json
+    response_path: items
+    params:
+      - name: q
+        filter: true
+        description: "Full-text search query, e.g. 'TypeScript union type error'"
+      - name: tags
+        filter: true
+        description: "Semicolon-separated tags, e.g. 'typescript;react'"
+      - name: site
+        default: "stackoverflow"
+        description: "Stack Exchange site: stackoverflow, serverfault, superuser"
+      - name: sort
+        default: "votes"
+        description: "Sort by: activity, votes, creation, relevance"
+      - name: order
+        default: "desc"
+      - name: pagesize
+        default: "20"
+        description: "Results per page (max 100)"
+      - name: fromdate
+        filter: true
+        description: "Unix timestamp — filter questions created after this date"
+      - name: filter
+        default: "default"
+    columns:
+      - name: question_id
+        type: integer
+      - name: title
+        type: text
+      - name: body
+        type: text
+      - name: score
+        type: integer
+      - name: answer_count
+        type: integer
+      - name: view_count
+        type: integer
+      - name: is_answered
+        type: boolean
+      - name: tags
+        type: text
+      - name: link
+        type: text
+      - name: creation_date
+        type: timestamp
+      - name: last_activity_date
+        type: timestamp
+      - name: owner_display_name
+        type: text
+      - name: accepted_answer_id
+        type: integer
+
+  - name: answers
+    description: "Get answers for specific Stack Overflow question IDs"
+    endpoint: /questions/{ids}/answers
+    method: GET
+    response_format: json
+    response_path: items
+    params:
+      - name: ids
+        filter: true
+        required: true
+        description: "Semicolon-separated question IDs, e.g. '123456;789012'"
+      - name: site
+        default: "stackoverflow"
+      - name: sort
+        default: "votes"
+      - name: pagesize
+        default: "10"
+    columns:
+      - name: answer_id
+        type: integer
+      - name: question_id
+        type: integer
+      - name: score
+        type: integer
+      - name: is_accepted
+        type: boolean
+      - name: body
+        type: text
+      - name: creation_date
+        type: timestamp
+      - name: owner_display_name
+        type: text
+
+  - name: trending_tags
+    description: "Most popular Stack Overflow tags — useful for tech trend analysis"
+    endpoint: /tags
+    method: GET
+    response_format: json
+    response_path: items
+    params:
+      - name: site
+        default: "stackoverflow"
+      - name: sort
+        default: "popular"
+        description: "Sort by: popular, activity, name"
+      - name: pagesize
+        default: "50"
+      - name: inname
+        filter: true
+        description: "Filter tags containing this string, e.g. 'machine-learning'"
+    columns:
+      - name: name
+        type: text
+      - name: count
+        type: integer
+      - name: has_synonyms
+        type: boolean
+      - name: is_moderator_only
+        type: boolean
+      - name: is_required
+        type: boolean

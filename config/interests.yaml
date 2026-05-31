@@ -1,0 +1,20 @@
+# ─── SIGNAL — Personal Configuration ────────────────────────────────────────
+# Copy and edit this file to personalize your newspaper.
+# Your data stays local — never committed.
+
+profile:
+  github_username: "your-github-username"   # e.g. VaibhavKanojia3773
+  email: "your@email.com"                   # used to filter your commits
+
+stack:
+  languages:  [typescript, javascript, python, rust]
+  frameworks: [nextjs, react, fastapi, nodejs]
+  topics:     [llms, agents, ai, open-source, web-development]
+
+interests:
+  tech:            [ai-agents, coral, open-source, hackathons, developer-tools]
+  arxiv_categories: [cs.LG, cs.AI, cs.PL, cs.DC]
+
+newspaper:
+  edition_time: "08:00"
+  timezone:     "Asia/Kolkata"   # Change to your timezone

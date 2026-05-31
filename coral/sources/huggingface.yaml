@@ -1,0 +1,120 @@
+dsl_version: 3
+name: huggingface
+description: "HuggingFace Hub API — models, datasets, and spaces for ML/AI intelligence. Free, no auth required for public content."
+
+backend:
+  type: http
+  base_url: https://huggingface.co/api
+
+tables:
+  - name: models
+    description: "Browse and search ML models on HuggingFace Hub — cross-source JOIN with arxiv.papers for paper→model linking"
+    endpoint: /models
+    method: GET
+    response_format: json
+    params:
+      - name: search
+        filter: true
+        description: "Text search query, e.g. 'llama gpt bert'"
+      - name: author
+        filter: true
+        description: "Filter by author/org, e.g. 'meta-llama', 'google', 'microsoft'"
+      - name: filter
+        filter: true
+        description: "Filter by tag, e.g. 'text-generation', 'vision', 'pytorch'"
+      - name: sort
+        default: "downloads"
+        description: "Sort by: downloads, likes, lastModified, createdAt"
+      - name: limit
+        default: "20"
+      - name: full
+        default: "False"
+        description: "Return full model info (True) or summary (False)"
+    columns:
+      - name: id
+        type: text
+        description: "Model ID in format owner/model-name"
+      - name: author
+        type: text
+      - name: downloads
+        type: integer
+        description: "Total downloads (all time)"
+      - name: likes
+        type: integer
+      - name: private
+        type: boolean
+      - name: pipeline_tag
+        type: text
+        description: "Task type: text-generation, image-classification, etc."
+      - name: tags
+        type: text
+        description: "Space-separated tags including framework, task, language"
+      - name: last_modified
+        type: timestamp
+      - name: created_at
+        type: timestamp
+      - name: library_name
+        type: text
+        description: "Primary library: transformers, diffusers, timm, etc."
+
+  - name: datasets
+    description: "Public ML datasets on HuggingFace — find training data for your research"
+    endpoint: /datasets
+    method: GET
+    response_format: json
+    params:
+      - name: search
+        filter: true
+        description: "Search query, e.g. 'image classification benchmark'"
+      - name: sort
+        default: "downloads"
+      - name: limit
+        default: "20"
+      - name: filter
+        filter: true
+        description: "Filter by tag or task"
+    columns:
+      - name: id
+        type: text
+      - name: author
+        type: text
+      - name: downloads
+        type: integer
+      - name: likes
+        type: integer
+      - name: tags
+        type: text
+      - name: last_modified
+        type: timestamp
+      - name: description
+        type: text
+
+  - name: spaces
+    description: "Interactive ML demos on HuggingFace Spaces — discover what people are building"
+    endpoint: /spaces
+    method: GET
+    response_format: json
+    params:
+      - name: search
+        filter: true
+        description: "Search spaces by name or description"
+      - name: sort
+        default: "likes"
+      - name: limit
+        default: "20"
+      - name: sdk
+        filter: true
+        description: "Filter by SDK: gradio, streamlit, docker"
+    columns:
+      - name: id
+        type: text
+      - name: author
+        type: text
+      - name: likes
+        type: integer
+      - name: sdk
+        type: text
+      - name: tags
+        type: text
+      - name: last_modified
+        type: timestamp

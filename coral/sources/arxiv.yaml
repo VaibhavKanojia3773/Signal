@@ -1,0 +1,47 @@
+dsl_version: 3
+name: arxiv
+description: "arXiv preprint paper search via arXiv API — for research and Word of the Day"
+
+backend:
+  type: http
+  base_url: https://export.arxiv.org/api
+
+tables:
+  - name: papers
+    description: "arXiv papers by search query, sorted by submission date"
+    endpoint: /query
+    method: GET
+    response_format: xml
+    response_path: feed.entry
+    params:
+      - name: search_query
+        filter: true
+        required: true
+        description: "e.g. cat:cs.LG OR ti:transformer OR au:lecun"
+      - name: max_results
+        default: "20"
+      - name: sortBy
+        default: "submittedDate"
+      - name: sortOrder
+        default: "descending"
+      - name: start
+        default: "0"
+    columns:
+      - name: id
+        type: text
+      - name: title
+        type: text
+      - name: summary
+        type: text
+      - name: published
+        type: timestamp
+      - name: updated
+        type: timestamp
+      - name: authors
+        type: text
+      - name: categories
+        type: text
+      - name: arxiv_url
+        type: text
+      - name: pdf_url
+        type: text

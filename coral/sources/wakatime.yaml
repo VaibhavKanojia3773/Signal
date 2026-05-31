@@ -1,0 +1,98 @@
+dsl_version: 3
+name: wakatime
+description: "WakaTime coding activity tracker — real coding time by language, project, and editor. Requires WakaTime API key."
+
+backend:
+  type: http
+  base_url: https://wakatime.com/api/v1
+  auth:
+    type: api_key
+    key_param: api_key
+    key_env: WAKATIME_API_KEY
+
+tables:
+  - name: summaries
+    description: "Daily coding time summaries — total hours, language breakdown, project breakdown"
+    endpoint: /users/current/summaries
+    method: GET
+    response_format: json
+    response_path: data
+    params:
+      - name: start
+        filter: true
+        required: true
+        description: "Start date in YYYY-MM-DD format"
+      - name: end
+        filter: true
+        required: true
+        description: "End date in YYYY-MM-DD format"
+      - name: project
+        filter: true
+        description: "Filter by project name"
+    columns:
+      - name: date
+        type: date
+      - name: grand_total_hours
+        type: float
+      - name: grand_total_text
+        type: text
+        description: "Human-readable total, e.g. '3 hrs 42 mins'"
+      - name: languages
+        type: text
+        description: "JSON array of language stats"
+      - name: projects
+        type: text
+        description: "JSON array of project stats"
+      - name: editors
+        type: text
+        description: "JSON array of editor stats"
+
+  - name: stats
+    description: "Aggregated coding stats for a given time range — great for burnout detection via Coral JOINs"
+    endpoint: /users/current/stats/{range}
+    method: GET
+    response_format: json
+    response_path: data
+    params:
+      - name: range
+        default: "last_7_days"
+        description: "Range: last_7_days, last_30_days, last_6_months, last_year, all_time"
+    columns:
+      - name: total_seconds
+        type: integer
+      - name: human_readable_total
+        type: text
+      - name: daily_average_seconds
+        type: integer
+      - name: best_day_text
+        type: text
+      - name: languages
+        type: text
+      - name: projects
+        type: text
+      - name: start
+        type: date
+      - name: end
+        type: date
+
+  - name: projects
+    description: "All projects tracked by WakaTime with total time"
+    endpoint: /users/current/projects
+    method: GET
+    response_format: json
+    response_path: data
+    params:
+      - name: q
+        filter: true
+        description: "Search project by name"
+    columns:
+      - name: id
+        type: text
+      - name: name
+        type: text
+      - name: has_public_url
+        type: boolean
+      - name: created_at
+        type: timestamp
+      - name: last_heartbeat_at
+        type: timestamp

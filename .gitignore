@@ -39,3 +39,16 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Personal data — never commit
+/data/
+/data/notes.json
+/data/interactions.json
+/data/last-edition.json
+/data/actions.json
+
+# Coral secrets (stored by coral CLI, not in repo)
+~/.config/coral/
+
+# Build artifacts
+coral-windows.zip
